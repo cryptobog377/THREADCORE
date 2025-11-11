@@ -13,7 +13,7 @@
       height: 100%;
       background: #f6f8fa;
       font-family: 'Inter', sans-serif;
-      overflow: hidden;
+      overflow-x: hidden;
       color: #111;
       position: relative;
     }
@@ -106,6 +106,52 @@
       box-shadow: 0 0 25px rgba(0,150,255,0.5);
       border-color: rgba(0,150,255,0.4);
     }
+
+    /* === Текстовые блоки === */
+    .text-section {
+      position: relative;
+      margin-top: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      padding-bottom: 120px;
+      z-index: 5;
+    }
+
+    .text-block {
+      background: #fff;
+      max-width: 800px;
+      padding: 30px 40px;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+      transition: 0.4s;
+      opacity: 0;
+      transform: translateY(50px);
+      animation: fadeIn 1.2s forwards;
+    }
+
+    .text-block:nth-child(2) { animation-delay: 0.5s; }
+    .text-block:nth-child(3) { animation-delay: 1s; }
+
+    .text-block h3 {
+      margin-top: 0;
+      color: #0072ff;
+      font-size: 1.4rem;
+    }
+
+    .text-block p {
+      color: #444;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
   </style>
 </head>
 <body>
@@ -126,6 +172,22 @@
   <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:50%; left:75%;">
   <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:72%; left:82%;">
   <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:42%; left:35%;">
+
+  <!-- текстовые блоки -->
+  <div class="text-section">
+    <div class="text-block">
+      <h3>On-Chain Social Graph</h3>
+      <p>THREADCORE maps trader sentiment in real time — every like, meme, and opinion becomes a data point in the global network of social liquidity.</p>
+    </div>
+    <div class="text-block">
+      <h3>Signals Behind the Noise</h3>
+      <p>The AI layer reads what markets can’t — subtle shifts in collective mood that precede real price action. The graph doesn’t lie, it predicts.</p>
+    </div>
+    <div class="text-block">
+      <h3>Connected by Thought</h3>
+      <p>Each trader is a node. Each opinion a transaction. THREADCORE transforms social energy into measurable market structure.</p>
+    </div>
+  </div>
 
   <script>
     const network = document.getElementById("network");
@@ -162,7 +224,6 @@
       });
     }
 
-    // Соединяем аватары линиями
     function drawLines() {
       ctx.clearRect(0, 0, width, height);
       ctx.strokeStyle = "rgba(0, 120, 255, 0.25)";
@@ -177,7 +238,6 @@
       }
     }
 
-    // Пульсация узлов
     const waves = [];
     function createWave(x, y) {
       waves.push({ x, y, radius: 0, opacity: 0.4 });
