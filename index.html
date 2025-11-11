@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THREADCORE — The Social Trading Kernel</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #f7f9fb;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      color: #222;
+      position: relative;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    h1 {
+      position: relative;
+      text-align: center;
+      font-size: 3.8rem;
+      font-weight: 800;
+      margin-top: 80px;
+      color: #111;
+      z-index: 2;
+      letter-spacing: 2px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #666;
+      font-size: 1.1rem;
+      margin-bottom: 30px;
+      z-index: 2;
+      position: relative;
+    }
+
+    .ca-box {
+      font-family: monospace;
+      background: rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.15);
+      border-radius: 10px;
+      padding: 10px 25px;
+      color: #000;
+      font-size: 0.9rem;
+      width: fit-content;
+      margin: 0 auto 15px;
+      z-index: 3;
+      position: relative;
+    }
+
+    .btn {
+      display: block;
+      width: fit-content;
+      margin: 0 auto;
+      background: linear-gradient(90deg, #0072ff, #00c6ff);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 10px 28px;
+      border-radius: 25px;
+      box-shadow: 0 4px 12px rgba(0,100,255,0.25);
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 18px rgba(0,150,255,0.35);
+    }
+
+    .subtitle {
+      position: relative;
+      text-align: center;
+      color: #444;
+      margin: 60px auto;
+      font-size: 1.3rem;
+      letter-spacing: 0.5px;
+    }
+
+    .avatar {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.1);
+      transition: 0.3s;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+      cursor: pointer;
+    }
+
+    .avatar:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px rgba(0,150,255,0.5);
+      border-color: rgba(0,150,255,0.4);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="network"></canvas>
+
+  <h1>THREADCORE</h1>
+  <h2>The Social Trading Kernel</h2>
+  <div class="ca-box">CA: SOON</div>
+  <a href="https://x.com/i/communities/1988030401877541331" target="_blank" class="btn">Join X Community</a>
+  <div class="subtitle">Every thought is a transaction.</div>
+
+  <!-- аватары -->
+  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:40%; left:25%;">
+  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858569.png" class="avatar" style="top:60%; left:30%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858478.png" class="avatar" style="top:30%; left:55%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858441.png" class="avatar" style="top:65%; left:60%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:45%; left:75%;">
+  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:70%; left:80%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:35%; left:40%;">
+
+  <script>
+    const canvas = document.getElementById("network");
+    const ctx = canvas.getContext("2d");
+    let width, height;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const nodes = Array.from(document.querySelectorAll('.avatar')).map(a => ({
+      el: a,
+      x: parseFloat(a.style.left) / 100 * window.innerWidth + 32,
+      y: parseFloat(a.style.top) / 100 * window.innerHeight + 32
+    }));
+
+    function drawLines() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = "rgba(0, 100, 255, 0.2)";
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x;
+          const dy = nodes[i].y - nodes[j].y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 400) {
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawLines);
+    }
+    drawLines();
+
+    // Пульсация узлов при наведении
+    document.querySelectorAll('.avatar').forEach(a => {
+      a.addEventListener('mouseenter', () => {
+        const pulse = document.createElement('div');
+        pulse.style.position = 'absolute';
+        pulse.style.top = a.style.top;
+        pulse.style.left = a.style.left;
+        pulse.style.width = '64px';
+        pulse.style.height = '64px';
+        pulse.style.borderRadius = '50%';
+        pulse.style.background = 'rgba(0,150,255,0.15)';
+        pulse.style.zIndex = 0;
+        pulse.style.transform = 'translate(-50%, -50%) scale(1)';
+        pulse.style.pointerEvents = 'none';
+        document.body.appendChild(pulse);
+        let size = 64;
+        let opacity = 0.6;
+        const anim = setInterval(() => {
+          size += 6;
+          opacity -= 0.02;
+          pulse.style.width = pulse.style.height = size + 'px';
+          pulse.style.marginLeft = -(size/2) + 'px';
+          pulse.style.marginTop = -(size/2) + 'px';
+          pulse.style.opacity = opacity;
+          if (opacity <= 0) {
+            clearInterval(anim);
+            pulse.remove();
+          }
+        }, 30);
+      });
+    });
+  </script>
+</body>
+</html>
