@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>THREADCORE — The Social Trading Kernel</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@800;900&display=swap');
@@ -119,13 +119,13 @@
   <div class="subtitle">Every thought is a transaction.</div>
 
   <!-- аватары -->
-  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:35%; left:25%;">
-  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858569.png" class="avatar" style="top:60%; left:30%;">
-  <img src="https://cdn-icons-png.freepik.com/512/6858/6858478.png" class="avatar" style="top:30%; left:50%;">
-  <img src="https://cdn-icons-png.freepik.com/512/6858/6858441.png" class="avatar" style="top:65%; left:55%;">
-  <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:45%; left:75%;">
-  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:70%; left:80%;">
-  <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:38%; left:40%;">
+  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:45%; left:20%;">
+  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858569.png" class="avatar" style="top:68%; left:30%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858478.png" class="avatar" style="top:40%; left:50%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858441.png" class="avatar" style="top:70%; left:55%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:50%; left:75%;">
+  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:72%; left:82%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:42%; left:35%;">
 
   <script>
     const network = document.getElementById("network");
@@ -143,15 +143,30 @@
 
     const avatars = Array.from(document.querySelectorAll('.avatar')).map(a => ({
       el: a,
-      x: parseFloat(a.style.left) / 100 * window.innerWidth + 32,
-      y: parseFloat(a.style.top) / 100 * window.innerHeight + 32
+      baseX: parseFloat(a.style.left) / 100 * window.innerWidth + 32,
+      baseY: parseFloat(a.style.top) / 100 * window.innerHeight + 32,
+      x: 0,
+      y: 0,
+      angle: Math.random() * Math.PI * 2,
+      speed: 0.005 + Math.random() * 0.005,
+      radius: 10 + Math.random() * 15
     }));
 
-    // Соединяем все аватары линиями
+    function updatePositions() {
+      avatars.forEach(a => {
+        a.angle += a.speed;
+        a.x = a.baseX + Math.cos(a.angle) * a.radius;
+        a.y = a.baseY + Math.sin(a.angle) * a.radius;
+        a.el.style.left = (a.x - 32) + 'px';
+        a.el.style.top = (a.y - 32) + 'px';
+      });
+    }
+
+    // Соединяем аватары линиями
     function drawLines() {
       ctx.clearRect(0, 0, width, height);
       ctx.strokeStyle = "rgba(0, 120, 255, 0.25)";
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.2;
       for (let i = 0; i < avatars.length; i++) {
         for (let j = i + 1; j < avatars.length; j++) {
           ctx.beginPath();
@@ -160,11 +175,9 @@
           ctx.stroke();
         }
       }
-      requestAnimationFrame(drawLines);
     }
-    drawLines();
 
-    // Пульсация от каждого аватара
+    // Пульсация узлов
     const waves = [];
     function createWave(x, y) {
       waves.push({ x, y, radius: 0, opacity: 0.4 });
@@ -184,9 +197,15 @@
         w.opacity -= 0.007;
         if (w.opacity <= 0) waves.splice(i, 1);
       }
-      requestAnimationFrame(drawPulses);
     }
-    drawPulses();
+
+    function animate() {
+      updatePositions();
+      drawLines();
+      drawPulses();
+      requestAnimationFrame(animate);
+    }
+    animate();
   </script>
 </body>
 </html>
