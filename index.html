@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>THREADCORE — The Social Trading Kernel</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@800;900&display=swap');
+
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
-      background: #f7f9fb;
+      background: #f6f8fa;
       font-family: 'Inter', sans-serif;
       overflow: hidden;
-      color: #222;
+      color: #111;
       position: relative;
     }
 
@@ -26,17 +28,19 @@
     h1 {
       position: relative;
       text-align: center;
-      font-size: 3.8rem;
-      font-weight: 800;
+      font-family: 'Poppins', sans-serif;
+      font-size: 4rem;
+      font-weight: 900;
       margin-top: 80px;
-      color: #111;
+      color: #000;
       z-index: 2;
-      letter-spacing: 2px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
     }
 
     h2 {
       text-align: center;
-      color: #666;
+      color: #444;
       font-size: 1.1rem;
       margin-bottom: 30px;
       z-index: 2;
@@ -79,7 +83,7 @@
     .subtitle {
       position: relative;
       text-align: center;
-      color: #444;
+      color: #333;
       margin: 60px auto;
       font-size: 1.3rem;
       letter-spacing: 0.5px;
@@ -90,14 +94,15 @@
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      border: 2px solid rgba(0,0,0,0.1);
+      border: 3px solid rgba(0,0,0,0.1);
       transition: 0.3s;
-      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+      box-shadow: 0 0 15px rgba(0,0,0,0.08);
       cursor: pointer;
+      z-index: 1;
     }
 
     .avatar:hover {
-      transform: scale(1.1);
+      transform: scale(1.08);
       box-shadow: 0 0 25px rgba(0,150,255,0.5);
       border-color: rgba(0,150,255,0.4);
     }
@@ -105,6 +110,7 @@
 </head>
 <body>
   <canvas id="network"></canvas>
+  <canvas id="pulses"></canvas>
 
   <h1>THREADCORE</h1>
   <h2>The Social Trading Kernel</h2>
@@ -113,84 +119,74 @@
   <div class="subtitle">Every thought is a transaction.</div>
 
   <!-- аватары -->
-  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:40%; left:25%;">
+  <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:35%; left:25%;">
   <img src="https://cdn-icons-png.flaticon.com/512/6858/6858569.png" class="avatar" style="top:60%; left:30%;">
-  <img src="https://cdn-icons-png.freepik.com/512/6858/6858478.png" class="avatar" style="top:30%; left:55%;">
-  <img src="https://cdn-icons-png.freepik.com/512/6858/6858441.png" class="avatar" style="top:65%; left:60%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858478.png" class="avatar" style="top:30%; left:50%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858441.png" class="avatar" style="top:65%; left:55%;">
   <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:45%; left:75%;">
   <img src="https://cdn-icons-png.flaticon.com/512/6858/6858504.png" class="avatar" style="top:70%; left:80%;">
-  <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:35%; left:40%;">
+  <img src="https://cdn-icons-png.freepik.com/512/6858/6858444.png" class="avatar" style="top:38%; left:40%;">
 
   <script>
-    const canvas = document.getElementById("network");
-    const ctx = canvas.getContext("2d");
-    let width, height;
+    const network = document.getElementById("network");
+    const ctx = network.getContext("2d");
+    const pulseCanvas = document.getElementById("pulses");
+    const ptx = pulseCanvas.getContext("2d");
 
+    let width, height;
     function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = network.width = pulseCanvas.width = window.innerWidth;
+      height = network.height = pulseCanvas.height = window.innerHeight;
     }
     resize();
     window.addEventListener("resize", resize);
 
-    const nodes = Array.from(document.querySelectorAll('.avatar')).map(a => ({
+    const avatars = Array.from(document.querySelectorAll('.avatar')).map(a => ({
       el: a,
       x: parseFloat(a.style.left) / 100 * window.innerWidth + 32,
       y: parseFloat(a.style.top) / 100 * window.innerHeight + 32
     }));
 
+    // Соединяем все аватары линиями
     function drawLines() {
       ctx.clearRect(0, 0, width, height);
-      ctx.strokeStyle = "rgba(0, 100, 255, 0.2)";
-      ctx.lineWidth = 1.2;
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          const dx = nodes[i].x - nodes[j].x;
-          const dy = nodes[i].y - nodes[j].y;
-          const dist = Math.sqrt(dx*dx + dy*dy);
-          if (dist < 400) {
-            ctx.beginPath();
-            ctx.moveTo(nodes[i].x, nodes[i].y);
-            ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.stroke();
-          }
+      ctx.strokeStyle = "rgba(0, 120, 255, 0.25)";
+      ctx.lineWidth = 1.3;
+      for (let i = 0; i < avatars.length; i++) {
+        for (let j = i + 1; j < avatars.length; j++) {
+          ctx.beginPath();
+          ctx.moveTo(avatars[i].x, avatars[i].y);
+          ctx.lineTo(avatars[j].x, avatars[j].y);
+          ctx.stroke();
         }
       }
       requestAnimationFrame(drawLines);
     }
     drawLines();
 
-    // Пульсация узлов при наведении
-    document.querySelectorAll('.avatar').forEach(a => {
-      a.addEventListener('mouseenter', () => {
-        const pulse = document.createElement('div');
-        pulse.style.position = 'absolute';
-        pulse.style.top = a.style.top;
-        pulse.style.left = a.style.left;
-        pulse.style.width = '64px';
-        pulse.style.height = '64px';
-        pulse.style.borderRadius = '50%';
-        pulse.style.background = 'rgba(0,150,255,0.15)';
-        pulse.style.zIndex = 0;
-        pulse.style.transform = 'translate(-50%, -50%) scale(1)';
-        pulse.style.pointerEvents = 'none';
-        document.body.appendChild(pulse);
-        let size = 64;
-        let opacity = 0.6;
-        const anim = setInterval(() => {
-          size += 6;
-          opacity -= 0.02;
-          pulse.style.width = pulse.style.height = size + 'px';
-          pulse.style.marginLeft = -(size/2) + 'px';
-          pulse.style.marginTop = -(size/2) + 'px';
-          pulse.style.opacity = opacity;
-          if (opacity <= 0) {
-            clearInterval(anim);
-            pulse.remove();
-          }
-        }, 30);
-      });
-    });
+    // Пульсация от каждого аватара
+    const waves = [];
+    function createWave(x, y) {
+      waves.push({ x, y, radius: 0, opacity: 0.4 });
+    }
+    avatars.forEach(a => setInterval(() => createWave(a.x, a.y), 2000 + Math.random() * 1000));
+
+    function drawPulses() {
+      ptx.clearRect(0, 0, width, height);
+      for (let i = 0; i < waves.length; i++) {
+        const w = waves[i];
+        ptx.beginPath();
+        ptx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
+        ptx.strokeStyle = `rgba(0, 150, 255, ${w.opacity})`;
+        ptx.lineWidth = 1.5;
+        ptx.stroke();
+        w.radius += 2;
+        w.opacity -= 0.007;
+        if (w.opacity <= 0) waves.splice(i, 1);
+      }
+      requestAnimationFrame(drawPulses);
+    }
+    drawPulses();
   </script>
 </body>
 </html>
